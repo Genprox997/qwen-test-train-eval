@@ -1,0 +1,44 @@
+# 单卡 RTX 3060 (12GB) 微调/预训练依赖（Windows 原生可用）
+# ===== 版本说明（2026-07 修订）=====
+# 运行环境：Anaconda 虚拟环境 `llm`，Python 3.14.6，GPU: RTX 3060 12GB（驱动 CUDA 13.2）。
+#
+# 关键点：PyTorch 在 Python 3.14 上【只有 CPU 轮子】，GPU 版必须走官方 CUDA 索引。
+#   - 实测：torch 2.13.0 的 GPU 轮子仅在 pytorch 的 cu130 索引提供 cp314 构建；
+#     cu121 / cu124 / cu128 / cu129 / cu131 都没有 Python 3.14 的 GPU 轮子。
+#   - 因此 torch / torchvision 必须带 +cu130 本地版本号，且安装要加 --extra-index-url：
+#       pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu130
+#   - 只跑 `pip install -r requirements.txt`（纯 PyPI）会装到 torch 2.13.0+cpu，
+#     跑 4-bit 量化训练必报 “No GPU found. A GPU is needed for quantization.”
+#   - 本机驱动是 CUDA 13.2，向下兼容 cu130（CUDA 13.0 构建），可正常跑。
+#
+# 配套库放宽到兼容 torch 2.13 的较新版本（已实测可装可用）：
+#   transformers 5.13.1 / trl 1.8.0 / peft 0.19.1 / datasets 5.0.0 / accelerate 1.14.0 /
+#   bitsandbytes 0.49.2 / tokenizers 0.22.2。
+# TRL 1.x 的 API 变动（详见 src 脚本内注释）：
+#   - SFTTrainer / DPOTrainer 的 tokenizer= 参数改名为 processing_class=；
+#   - SFTConfig 用 max_length（不是 max_seq_length）；
+#   - DPOConfig 移除了 max_prompt_length，只用 max_length。
+
+# ===== CUDA 构建（必须，带 +cu130）=====
+torch==2.13.0+cu130
+torchvision==0.28.0+cu130
+
+# ===== ML 框架（精确锁定已验证可共存的组合）=====
+transformers==5.13.1
+trl==1.8.0
+peft==0.19.1
+datasets==5.0.0
+bitsandbytes==0.49.2
+accelerate==1.14.0
+tokenizers==0.22.2
+rouge-score==0.1.2
+scikit-learn>=1.5.1
+numpy>=1.26.4
+pandas>=2.2.2
+rich>=13.0.0
+
+# 可选（仅 WSL2 / Linux）：把训练脚本顶部换成 unsloth 可提速约 2x
+# unsloth==2024.10
+
+# 代码领域评测（HumanEval pass@1 真实执行打分）
+human-eval==1.0.3
