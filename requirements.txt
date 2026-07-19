@@ -1,0 +1,31 @@
+# LLM 微调依赖（Ubuntu 22.04 + 单卡 RTX 4090 24GB 版）
+# ===========================================================================
+# ⚠️ torch / torchvision 不在此文件安装：它们必须从 PyTorch 官方 CUDA 索引装
+#    带 CUDA 的轮子（PyPI 默认是 CPU 版，装错会导致量化/训练报 "No GPU found"）。
+#    run.sh 已用 --index-url 单独安装：
+#      pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+#    若你手动装：不要用纯 `pip install torch`，否则装到 CPU 版。
+#
+# ⚠️ 下面这些库版本与旧 Windows(cu130) 环境保持一致、已实测可共存。
+#    在 Linux 上若 pip 报版本冲突，可小幅上调（如 transformers 5.x / trl 1.x）。
+# ===========================================================================
+
+# ===== ML 框架（精确锁定已验证可共存的组合）=====
+transformers==5.13.1
+trl==1.8.0
+peft==0.19.1
+datasets==5.0.0
+bitsandbytes==0.49.2          # 仅 QUANTIZE=True（4-bit QLoRA 回退路径）需要；bf16 LoRA 不依赖
+accelerate==1.14.0
+tokenizers==0.22.2
+rouge-score==0.1.2
+scikit-learn>=1.5.1
+numpy>=1.26.4
+pandas>=2.2.2
+rich>=13.0.0
+
+# 代码领域评测（HumanEval pass@1 真实执行打分；跨平台 score_code.py 不依赖 signal 超时）
+human-eval==1.0.3
+
+# 可选加速（Ubuntu 22.04 推荐，约提速 1.5~2x）：在 run.sh 里设 INSTALL_FLASH_ATTN=1
+# flash-attn

@@ -1,0 +1,25 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# ===== 日志 =====
+*.log
+*.log.*
+
+# ===== 缓存（体积大、可重新生成，切勿提交）=====
+model/
+wandb/
+
+# ===== 数据 & 生成产物（体积大，按需决定是否纳入版本控制）=====
+data/
+# outputs/
+*.7z
+
+# ===== 本地杂项 =====
+.workbuddy/
+Snipaste_*.jpg
+.DS_Store
